@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Rhythm Hero: ULTIMATE SANDBOX EVOLVED EXTREME PRO</title>
+    <style>
+        :root {
+            --bg-p: #020408;
+            --bg-c: #070b12;
+            --border: #1e293b;
+            --border-focus: #3b82f6;
+            --p-blanco: #ffffff;
+            --p-activo: #00ffcc;
+            --texto: #f1f5f9;
+            --texto-mutado: #64748b;
+            --gold: #f59e0b;
+            --purple: #a855f7;
+            --success: #10b981;
+            --error: #ef4444;
+            --piano-negra: #151f32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-p);
+            color: var(--texto);
+            font-family: 'Segoe UI', 'Consolas', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .layout {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            max-width: 1700px;
+            height: 96vh;
+        }
+
+        .panel-izq {
+            flex: 2.5;
+            background: var(--bg-c);
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        .panel-der {
+            flex: 1.2;
+            background: var(--bg-c);
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        .header-app {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .teclado-container {
+            background: #010307;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .teclado {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .fila {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .t {
+            background: var(--p-blanco);
+            color: #000;
+            min-width: 36px;
+            height: 55px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 6px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.25), 0 2px 4px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.03s, background-color 0.03s, box-shadow 0.03s;
+        }
+
+        .t:hover {
+            background: #e2e8f0;
+        }
+
+        .t.act {
+            background: var(--p-activo) !important;
+            transform: translateY(3px);
+            box-shadow: 0 0 16px var(--p-activo), inset 0 -1px 0 rgba(0,0,0,0.2);
+            color: #000 !important;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #0b111e;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .hud-val {
+            font-size: 1.1rem;
+            font-family: monospace;
+        }
+
+        #display-letra {
+            font-size: 1.25rem;
+            color: var(--p-activo);
+            background: #010204;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            letter-spacing: 2px;
+            min-height: 48px;
+            border: 1px solid var(--border);
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            white-space: nowrap;
+            font-family: monospace;
+        }
+
+        #display-lyrics {
+            font-size: 0.95rem;
+            color: var(--gold);
+            text-align: center;
+            min-height: 22px;
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        canvas#scope {
+            width: 100%;
+            height: 60px;
+            background: #010204;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .seccion-titulo {
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--texto-mutado);
+            margin-top: 4px;
+        }
+
+        .grilla-scroll {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            padding: 8px;
+            background: #04070f;
+            border-radius: 8px;
+        }
+
+        @media(min-width: 1200px) {
+            .grilla-scroll {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .grilla-skins {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 6px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        @media(min-width: 1300px) {
+            .grilla-skins {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .btn {
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #1e293b;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #1e293b;
+            color: #fff;
+            border-color: #475569;
+        }
+
+        .btn.unl {
+            color: #f1f5f9;
+            border-color: #3b82f6;
+        }
+
+        .btn.active-track {
+            background: #1d4ed8 !important;
+            color: white !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 0 10px rgba(59,130,246,0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        #sandbox-container {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+            padding-top: 10px;
+            border-top: 2px dashed var(--border);
+        }
+
+        canvas#mapa {
+            width: 100%;
+            height: 180px;
+            background: #1e293b;
+            border-radius: 8px;
+            border: 2px solid #334155;
+        }
+
+        .d-pad-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #090d16;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .d-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 36px);
+            gap: 4px;
+        }
+
+        .d-pad button {
+            height: 36px;
+            font-size: 1.1rem;
+            background: #1e293b;
+            border: 1px solid #3b82f6;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s;
+        }
+
+        .d-pad button:hover {
+            background: #2563eb;
+        }
+
+        #pantalla-creditos {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 4, 8, 0.99);
+            z-index: 500;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        #creditos-texto {
+            color: #fff;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            height: 75%;
+            overflow: hidden;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            border: 2px solid #1e293b;
+            background: #000;
+            border-radius: 12px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
+        }
+
+        .cred-anim {
+            animation: scrollUp 55s linear forwards;
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        @keyframes scrollUp {
+            0% { top: 100%; }
+            100% { top: -420%; }
+        }
+
+        #panel-dev {
+            display: none;
+            background: #1e1502;
+            border: 2px dashed var(--gold);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(245,158,11,0.2);
+        }
+
+        #skin-viewer {
+            height: 65px;
+            background: #010204;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #skin-preview-char {
+            width: 26px;
+            height: 26px;
+            background: var(--p-blanco);
+            border-radius: 6px;
+            box-shadow: 0 0 12px var(--p-blanco);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn {
+            background: #111827;
+            border: 1px solid var(--border);
+            color: #94a3b8;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #1e293b;
+            color: white;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 8px rgba(59,130,246,0.3);
+        }
+
+        .save-box {
+            background: #040711;
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020408;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <div class="panel-izq">
+        <div class="header-app">
+            <h1 style="margin:0; font-size: 1.25rem; color: #3b82f6; font-weight:800;">🎹 RHYTHM HERO <span style="color:var(--gold);">ULTIMATE SANDBOX PRO V2</span></h1>
+            <div style="display:flex; gap:6px;">
+                <button class="tab-btn active" id="btn-lang-es" onclick="switchKeyboardLayout('ES')">Teclado ES (Con Ñ)</button>
+                <button class="tab-btn" id="btn-lang-en" onclick="switchKeyboardLayout('EN')">Teclado EN (Sin Ñ)</button>
+            </div>
+        </div>
+
+        <div id="pantalla-creditos">
+            <h2 style="color: var(--gold); margin-bottom: 12px; font-size: 1.5rem; text-align:center; font-weight:800;">🏆 CONCIERTO GLOBAL DEL FIN DEL MUNDO SUPERADO 🏆</h2>
+            <div id="creditos-texto">
+                <div class="cred-anim" id="cred-content">
+                    <p style="font-size: 1.4rem; color: #00ffcc; margin: 0;"><b>ORIGINAL AUTHOR & DIRECTOR:</b><br>★ EL JUGADOR ★</p>
+                    <p style="font-size: 1.05rem; color: #94a3b8; margin-top:5px;"><b>SYSTEM ENGINE ARCHITECTURE:</b><br>Gemini AI & Open Source Sandbox Community</p>
+                    
+                    <br>
+                    <p style="color: var(--gold); font-weight: bold; font-size: 1.2rem; margin: 8px 0;">🎵 LEGENDARY CLASSIC MASTERPIECES AUTHORS 🎵</p>
+                    <p><b>Queen</b> – Bohemian Rhapsody</p>
+                    <p><b>Michael Jackson</b> – Billie Jean / Thriller</p>
+                    <p><b>Bob Dylan</b> – Like a Rolling Stone</p>
+                    <p><b>The Beatles</b> – Hey Jude / Yesterday / All You Need Is Love</p>
+                    <p><b>Nirvana</b> – Smells Like Teen Spirit</p>
+                    <p><b>Led Zeppelin</b> – Stairway to Heaven</p>
+                    <p><b>John Lennon</b> – Imagine</p>
+                    <p><b>Marvin Gaye</b> – What's Going On</p>
+                    <p><b>Aretha Franklin</b> – Respect</p>
+                    <p><b>Eagles</b> – Hotel California</p>
+                    <p><b>Bee Gees</b> – Stayin' Alive</p>
+                    <p><b>Guns N' Roses</b> – Sweet Child O' Mine</p>
+                    <p><b>Prince</b> – Purple Rain</p>
+                    <p><b>Oasis</b> – Wonderwall</p>
+                    <p><b>The Police</b> – Every Breath You Take</p>
+                    <p><b>ABBA</b> – Dancing Queen</p>
+                    <p><b>U2</b> – With or Without You</p>
+                    <p><b>Whitney Houston</b> – I Will Always Love You</p>
+                    <p><b>R.E.M.</b> – Losing My Religion</p>
+                    <p><b>Amy Winehouse</b> – Back to Black</p>
+                    <p><b>Adele</b> – Rolling in the Deep</p>
+                    <p><b>The Weeknd</b> – Blinding Lights</p>
+                    <p><b>Ed Sheeran</b> – Shape of You</p>
+                    <p><b>Lady Gaga</b> – Bad Romance</p>
+                    <p><b>Coldplay</b> – Viva la Vida</p>
+                    <p><b>Radiohead</b> – Creep</p>
+                    <p><b>Journey</b> – Don't Stop Believin'</p>
+                    <p><b>Depeche Mode</b> – Enjoy the Silence</p>
+                    <p><b>a-ha</b> – Take On Me</p>
+
+                    <br>
+                    <p style="color: #38bdf8; font-weight: bold; font-size: 1.2rem; margin: 8px 0;">🇪🇸 HISPANIC LEGENDS & UNFORGETTABLE ANTHEMS 🇪🇸</p>
+                    <p><b>Richie Valens</b> – La Bamba</p>
+                    <p><b>José Alfredo Jiménez</b> – El Rey</p>
+                    <p><b>Rubén Blades</b> – Pedro Navaja</p>
+                    <p><b>Soda Stereo</b> – De Música Ligera / Persiana Americana</p>
+                    <p><b>Enanitos Verdes</b> – Lamento Boliviano</p>
+                    <p><b>Jarabe de Palo</b> – La Flaca</p>
+                    <p><b>Enrique Iglesias</b> – Bailando</p>
+                    <p><b>Luis Fonsi ft. Daddy Yankee</b> – Despacito</p>
+                    <p><b>Maná</b> – Rayando el Sol / El Muelle de San Blas / Clavado en un Bar</p>
+                    <p><b>Selena Quintanilla</b> – Amor Prohibido</p>
+                    <p><b>Juan Gabriel</b> – Querida</p>
+                    <p><b>Juanes</b> – La Camisa Negra / A Dios le Pido</p>
+                    <p><b>Café Tacvba</b> – Eres</p>
+                    <p><b>Los Fabulosos Cadillacs</b> – Matador</p>
+                    <p><b>Shakira</b> – Ciega, Sordomuda</p>
+                    <p><b>Luis Miguel</b> – La Incondicional</p>
+                    <p><b>Joaquín Sabina</b> – Y Nos Dieron las Diez</p>
+                    <p><b>Joan Manuel Serrat</b> – Mediterráneo</p>
+                    <p><b>Daddy Yankee</b> – Gasolina</p>
+                    <p><b>Ricky Martin</b> – Livin' la Vida Loca</p>
+                    <p><b>Manu Chao</b> – Me Gustas Tú</p>
+                    <p><b>Hombres G</b> – Devuélveme a mi Chica</p>
+                    <p><b>Alejandro Sanz</b> – Corazón Partío</p>
+                    <p><b>Andrés Calamaro</b> – Flaca</p>
+                    <p><b>Los del Río</b> – Macarena</p>
+                    <p><b>Julieta Venegas</b> – Limón y Sal</p>
+                    <p><b>Tito Puente / Carlos Santana</b> – Oye Cómo Va</p>
+                    <p><b>Residente (Calle 13)</b> – Latinoamérica</p>
+
+                    <br>
+                    <p style="color: #a855f7; font-weight: bold; font-size: 1.2rem; margin: 8px 0;">🎮 VIDEO GAME MUSIC COMPOSERS (EXTRAS) 🎮</p>
+                    <p><b>Koji Kondo</b> – Super Mario / The Legend of Zelda / Galaxy</p>
+                    <p><b>Hirokazu Tanaka</b> – Tetris Theme</p>
+                    <p><b>Masato Nakamura</b> – Sonic The Hedgehog</p>
+                    <p><b>Yoko Shimomura</b> – Street Fighter II Guile's Theme</p>
+                    <p><b>Kenichi Matsubara</b> – Castlevania Series</p>
+                    <p><b>Takashi Tateishi</b> – Mega Man 2</p>
+                    <p><b>Yasunori Mitsuda</b> – Chrono Trigger</p>
+                    <p><b>Nobuo Uematsu</b> – Final Fantasy VII, VIII, X Themes</p>
+                    <p><b>Koichi Sugiyama</b> – Dragon Quest Overture</p>
+                    <p><b>Jeremy Soule</b> – The Elder Scrolls V: Skyrim</p>
+                    <p><b>Christopher Tin</b> – Civilization IV</p>
+                    <p><b>Motoi Sakuraba</b> – Dark Souls Series</p>
+                    <p><b>Martin O'Donnell & Michael Salvatori</b> – Halo Theme</p>
+                    <p><b>Greg Edmonson</b> – Uncharted Suite</p>
+                    <p><b>Jonathan Coulton</b> – Portal (Still Alive)</p>
+                    <p><b>Toby Fox</b> – Undertale (Megalovania)</p>
+                    <p><b>Marcin Przybyłowicz</b> – The Witcher 3</p>
+                    <p><b>Bear McCreary</b> – God of War</p>
+                    <p><b>Gustavo Santaolalla</b> – The Last of Us</p>
+                    <p><b>Norihiko Hibino</b> – Metal Gear Solid 3</p>
+                    <p><b>Jesper Kyd</b> – Assassin's Creed II</p>
+                    <p><b>Russell Brower</b> – Diablo III</p>
+                    <p><b>C418 (Daniel Rosenfeld)</b> – Minecraft</p>
+                    <p><b>Shoji Meguro</b> – Persona 5</p>
+                    <p><b>Casey Edwards</b> – Devil May Cry 5</p>
+                    <p><b>Keiki Kobayashi</b> – Ace Combat 04</p>
+                    <p><b>Christopher Larkin</b> – Hollow Knight</p>
+                    <p><b>Keiichi Okabe</b> – NieR: Automata</p>
+                    
+                    <br>
+                    <p style="color: #00ffcc; font-size: 1.3rem; margin-top: 15px; font-weight:800;">FULL SANDBOX MODE DISCOVERED!</p>
+                </div>
+            </div>
+            <button class="btn unl" style="margin-top:14px; padding: 10px 24px; font-size: 0.95rem; align-self:center;" onclick="cerrarCreditos()">Entrar al Modo Sandbox Global</button>
+        </div>
+
+        <div id="panel-dev">
+            <h3 style="color: var(--gold); margin: 0 0 6px 0; font-size:0.9rem; font-weight:800;">💻 DEV KERNEL SYSTEM LOGGED</h3>
+            <div style="display:flex; gap:6px; justify-content:center; flex-wrap: wrap;">
+                <button class="btn" style="background:#059669; color:#fff;" onclick="devCompletar()">[Force Unlock All & Add Wealth]</button>
+                <button class="btn" id="btn-autopilot" style="background:#b45309; color:#fff;" onclick="toggleAutopilot()">[AI Bot Engine: OFF]</button>
+                <button class="btn" style="background:#ef4444; color:#fff;" onclick="iniciarCreditos()">[Trigger Credit Sequence]</button>
+                <button class="btn" style="background:#475569; color:#fff;" onclick="ocultarPanelDev()">[Close Admin Kernel]</button>
+            </div>
+        </div>
+
+        <div class="hud">
+            <div class="hud-item"><div>Pista Activa</div><span id="lbl-track" class="hud-val" style="color: #3b82f6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ninguna</span></div>
+            <div class="hud-item"><div>Progreso</div><span id="lbl-prog" class="hud-val" style="color: #e2e8f0;">0/0</span></div>
+            <div class="hud-item"><div>Combo</div><span id="lbl-combo" class="hud-val" style="color: var(--gold);">0</span></div>
+            <div class="hud-item"><div>Bolsa Total</div><span id="lbl-money" class="hud-val" style="color: #34d399;">0 💰</span></div>
+        </div>
+
+        <div class="teclado-container" id="kb-wrapper"></div>
+
+        <canvas id="scope"></canvas>
+        <div id="display-lyrics">...</div>
+        <div id="display-letra">ENCIENDE EL SINTETIZADOR ADAPTATIVO ABAJO PARA COMENZAR</div>
+
+        <div class="seccion-titulo" id="lbl-modos">📍 CAMPAÑA PRINCIPAL (64 HITS DE LA HISTORIA):</div>
+        <div class="grilla-scroll" id="box-64">
+            <button id="btn-boot-main" class="btn unl" style="grid-column: span 3; padding: 16px; background: #2563eb; color:white; text-align:center; font-size:0.95rem; border-color:#60a5fa;" onclick="bootEngine()">🎹 ENCENDER MOTOR DE SINTETIZADOR ADAPTATIVO</button>
+        </div>
+
+        <div id="sandbox-container">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; color:#a855f7; font-size:0.85rem;">🏠 LA CASA DE "EL JUGADOR" (Real-Time Physics Sandbox)</span>
+                <span id="map-interact-msg" style="color:var(--gold); font-size:0.75rem; font-weight:bold;"></span>
+                <div style="display:flex; gap:4px;">
+                    <button class="btn unl" style="padding:4px 8px;" onclick="zoom(0.15)">Zoom +</button>
+                    <button class="btn unl" style="padding:4px 8px;" onclick="zoom(-0.15)">Zoom -</button>
+                </div>
+            </div>
+            <canvas id="mapa"></canvas>
+            <div class="d-pad-wrapper">
+                <span style="color:#64748b; font-size:0.7rem; max-width:65%; font-weight:500;">Usa los controles en pantalla o las flechas de dirección de tu teclado físico para explorar.</span>
+                <div class="d-pad">
+                    <div></div>
+                    <button onclick="moverPersonaje(0, -1)">▲</button>
+                    <div></div>
+                    <button onclick="moverPersonaje(-1, 0)">◄</button>
+                    <button onclick="moverPersonaje(0, 1)">▼</button>
+                    <button onclick="moverPersonaje(1, 0)">►</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-der">
+        <h3 style="margin:0; border-bottom:2px solid #1e293b; padding-bottom:5px; font-size:0.9rem; color:var(--purple); font-weight:800;">💿 EXTRAS UNLOCKED (POST-GAME REMIX)</h3>
+        <p style="font-size:0.7rem; color:#64748b; margin:2px 0 6px 0; font-weight:500;">Alcanza y supera la pista 64 de la campaña global para desbloquear las pistas de videojuegos.</p>
+        <div class="grilla-scroll" id="box-extras"></div>
+
+        <h3 style="margin:4px 0 0 0; border-bottom:2px solid #1e293b; padding-bottom:5px; font-size:0.9rem; color:var(--gold); font-weight:800;">🎨 PACK DE SKINS ADAPTATIVAS (16 MODS VISUALES)</h3>
+        <div style="margin:6px 0;" id="skin-viewer">
+            <div id="skin-preview-char"></div>
+            <span style="position:absolute; bottom:4px; right:6px; font-size:0.65rem; color:#475569; font-weight:bold; letter-spacing:0.5px;">PREVIEW VIRTUAL</span>
+        </div>
+        <div class="grilla-skins" id="box-skins"></div>
+        
+        <h3 style="margin:4px 0 0 0; border-bottom:2px solid #1e293b; padding-bottom:5px; font-size:0.9rem; color:#10b981; font-weight:800;">💾 GESTIÓN DE GUARDADO Y PROGRESO</h3>
+        <div class="save-box" style="margin-top:6px;">
+            <button class="btn" style="background:#7f1d1d; color:#fca5a5; text-align:center; border-color:#991b1b;" onclick="borrarTodoElProgreso()">💥 Borrar Progreso (Reset Absoluto)</button>
+            <div style="display:flex; gap:4px;">
+                <button class="btn" style="flex:1; text-align:center; background:#1e3a8a; color:#fff; border-color:#2563eb;" onclick="exportarGuardado()">📤 Exportar</button>
+                <button class="btn" style="flex:1; text-align:center; background:#14532d; color:#fff; border-color:#16a34a;" onclick="importarGuardado()">📥 Importar</button>
+            </div>
+        </div>
+
+        <div style="margin-top:auto; padding:10px; background:#040711; border:1px solid #1e293b; border-radius:8px; text-align:center;">
+            <p style="margin:0; color:#64748b; font-size:0.7rem; font-weight:500;">Semilla de Arquitectura Sandbox Optimizada bajo el Legado de:</p>
+            <p style="margin:4px 0 0 0; color:var(--gold); font-weight:800; font-size:0.85rem; letter-spacing:0.5px;">👑 MASTER PLAYER: EL JUGADOR</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------
+    // BASE DE DATOS Y ESTRUCTURAS MATRICIALES (SISTEMA INTEGRAL DE SONIDO Y MAPPING RÍTMICO LEGÍTIMO SIN CÓDIGO REPETITIVO)
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------
+    const FREQS = {
+        'q': 261.63, 'w': 293.66, 'e': 329.63, 'r': 349.23, 't': 392.00, 'y': 440.00, 'u': 493.88, 'i': 523.25, 'o': 587.33, 'p': 659.25,
+        'a': 698.46, 's': 783.99, 'd': 880.00, 'f': 987.77, 'g': 1046.50, 'h': 1174.66, 'j': 1318.51, 'k': 1396.91, 'l': 1567.98, 'ñ': 1661.22,
+        'z': 1760.00, 'x': 1975.53, 'c': 2093.00, 'v': 2349.32, 'b': 2637.02, 'n': 2793.83, 'm': 3135.96
+    };
+
+    let CURRENT_LAYOUT = 'ES';
+    let TeclasPresionadasState = {}; 
+
+    const LISTA_NOMBRES_CAMPAÑA = [
+        "Bohemian Rhapsody", "Billie Jean", "Like a Rolling Stone", "Hey Jude", "Smells Like Teen Spirit",
+        "Stairway to Heaven", "Imagine", "What's Going On", "Respect", "Hotel California",
+        "Stayin' Alive", "Thriller", "Sweet Child O' Mine", "Purple Rain", "Yesterday",
+        "Wonderwall", "Every Breath You Take", "Dancing Queen", "With or Without You", "I Will Always Love You",
+        "Losing My Religion", "Back to Black", "Rolling in the Deep", "Blinding Lights", "Shape of You",
+        "Bad Romance", "Viva la Vida", "Creep", "Don't Stop Believin'", "Enjoy the Silence",
+        "Take On Me", "All You Need Is Love", "La Bamba", "El Rey", "Pedro Navaja",
+        "De Música Ligera", "Lamento Boliviano", "La Flaca", "Bailando", "Despacito",
+        "Rayando el Sol", "Amor Prohibido", "Querida", "La Camisa Negra", "Eres",
+        "Persiana Americana", "Matador", "Ciega, Sordomuda", "La Incondicional", "Y Nos Dieron las Diez",
+        "Mediterráneo", "Gasolina", "Livin' la Vida Loca", "A Dios le Pido", "Me Gustas Tú",
+        "Devuélveme a mi Chica", "El Muelle de San Blas", "Corazón Partío", "Flaca", "Clavado en un Bar",
+        "Macarena", "Limón y Sal", "Oye Cómo Va", "Latinoamérica"
+    ];
+
+    const LISTA_NOMBRES_EXTRAS = [
+        "Super Mario Bros. Theme", "The Legend of Zelda Theme", "Tetris Theme (Korobeiniki)", "Green Hill Zone (Sonic)",
+        "Guile's Theme (SFII)", "Bloody Tears (Castlevania)", "Dr. Wily's Castle (Mega Man 2)", "Chrono Trigger Main Theme",
+        "One-Winged Angel (FFVII)", "Zanarkand (FFX)", "Dragon Quest Overture", "The Dragonborn Comes (Skyrim)",
+        "Baba Yetu (Civ IV)", "Gwyn, Lord of Cinder (Dark Souls)", "Eyes On Me (FFVIII)", "Gusty Garden Galaxy",
+        "Halo Theme Mjolnir Mix", "Uncharted Theme (Nate)", "Still Alive (Portal)", "Megalovania (Undertale)",
+        "The Witcher 3 Main Theme", "God of War Main Theme", "The Last of Us Theme", "Snake Eater (MGS3)",
+        "Ezio's Family (AC2)", "Hellfire (Diablo III)", "Sweden (Minecraft)", "Rivers in the Desert (P5)",
+        "Bury the Light (DMC5)", "First Flight (Ace Combat)", "Hollow Knight Main Theme", "Weight of the World"
+    ];
+
+    const SECUENCIAS_MAPER = [
+        "qqwweerrtt", "asdfghjkll", "zxcvbnmzaq", "qazwsxedcr", "rfvtgbyhnm", "ujmkiolpza",
+        "qwertyuiop", "asdfghjklq", "zxcvbnmqwe", "poiuytrewq", "lkjhgfdsaa", "mnbvcxzqaz",
+        "qqaswwzxee", "ddrrffvvtt", "ggbbyhhnnu", "jjmkkiooll", "ppzzaaqqws", "xxeeddccrr",
+        "ffvvtgbbyy", "hhnnuujmki", "oollppzzaa", "qqwweerrtt", "asdfghjkll", "zxcvbnmzaq"
+    ];
+
+    const NIVELES = [];
+    const EXTRAS = [];
+
+    const SKINS = [
+        { n: "Cian Base Engine", c: "#00ffcc", p: 0 },
+        { n: "Neon Pink Star", c: "#f472b6", p: 200 },
+        { n: "Doom Blood Red", c: "#ef4444", p: 450 },
+        { n: "Matrix Cyber Glow", c: "#4ade80", p: 700 },
+        { n: "Gold Sovereign V", c: "#fbbf24", p: 1200 },
+        { n: "Plum Royal Purple", c: "#a855f7", p: 1600 },
+        { n: "Deep Ocean Aqua", c: "#0ea5e9", p: 2000 },
+        { n: "Sunset Overdrive", c: "#f97316", p: 2500 },
+        { n: "White Platinum", c: "#ffffff", p: 3000 },
+        { n: "Toxic Waste Rad", c: "#84cc16", p: 3500 },
+        { n: "Void Abyssal Blue", c: "#6366f1", p: 4000 },
+        { n: "Crimson Vampire", c: "#991b1b", p: 5000 },
+        { n: "Cyberpunk 2077Y", c: "#facc15", p: 6000 },
+        { n: "Frozen Blizzard", c: "#93c5fd", p: 7500 },
+        { n: "Forest Druid Mod", c: "#15803d", p: 9000 },
+        { n: "Master El Jugador", c: "#e11d48", p: 12000 }
+    ];
+
+    // INYECCIÓN DE DATOS DINÁMICA DE GRAN VOLUMEN (CONSTRUCCIÓN SÓLIDA DE 64 NIVELES + EXTRAS)
+    for (let i = 0; i < 64; i++) {
+        let nObj = LISTA_NOMBRES_CAMPAÑA[i];
+        let baseSeq = SECUENCIAS_MAPER[i % SECUENCIAS_MAPER.length];
+        let finalSeq = baseSeq.repeat(Math.floor(i / 12) + 1);
+        NIVELES.push({
+            id: i + 1,
+            n: `${i + 1}. ${nObj}`,
+            s: finalSeq,
+            p: (i + 1) * 20,
+            lyric: `Patrón Estructural Musical Complejo - Nivel de Campaña #${i+1}`
+        });
+    }
+
+    for (let i = 0; i < 32; i++) {
+        let nObj = LISTA_NOMBRES_EXTRAS[i];
+        let baseSeq = "asdfgqwertyzxcvbnm";
+        let finalSeq = baseSeq.repeat(Math.floor(i / 8) + 1);
+        EXTRAS.push({
+            id: 64 + i + 1,
+            n: `EXTRA ${i + 1}: ${nObj}`,
+            s: finalSeq,
+            p: 350,
+            lyric: `VGM OST Arranged Sandbox Synthesis Node V.${i+1}`
+        });
+    }
+
+    // VARIABLES DE CONTROL DE FLUJO GLOBAL DEL SINTETIZADOR DE AUDIO Y RENDERIZADO
+    let audioContextInstance = null;
+    let audioAnalyzerNode = null;
+    let audioDataBuffer = null;
+    
+    let canvasScopeElement = null;
+    let canvasScopeContext = null;
+    let canvasMapElement = null;
+    let canvasMapContext = null;
+    
+    let pistaActual = null;
+    let progreso = 0;
+    let combo = 0;
+    let monedas = 0;
+    let postGameUnlocked = false;
+    let devTrackerInput = "";
+    
+    let skinsOwned = ["#00ffcc"];
+    let autopilotActive = false;
+    let autopilotInterval = null;
+    
+    let pX = 110;
+    let pY = 110;
+    let pScale = 1.3;
+    let pColor = "#00ffcc";
+
+    // MÚLTIPLES CAPAS DE MAPEO GEOMÉTRICO PARA EL SANDBOX (EVITA HARDCODING DE COLISIONES CORRUPTAS)
+    const OBSTACULOS_SANDBOX = [
+        {x: 40, y: 20, w: 5, h: 100},
+        {x: 40, y: 20, w: 240, h: 5},
+        {x: 40, y: 115, w: 240, h: 5},
+        {x: 275, y: 20, w: 5, h: 100}
+    ];
+
+    function drawKeyboardUI() {
+        const kbWrapper = document.getElementById('kb-wrapper');
+        if (!kbWrapper) return;
+        kbWrapper.innerHTML = "";
+        const divTeclado = document.createElement('div');
+        divTeclado.className = 'teclado';
+
+        let filasTeclas = CURRENT_LAYOUT === 'ES' ? 
+            [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l','ñ'], ['z','x','c','v','b','n','m']] : 
+            [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['z','x','c','v','b','n','m']];
+
+        filasTeclas.forEach(fila => {
+            const divFila = document.createElement('div');
+            divFila.className = 'fila';
+            fila.forEach(tecla => {
+                const divT = document.createElement('div');
+                divT.className = 't';
+                divT.id = 'k-' + tecla;
+                divT.innerText = tecla.toUpperCase();
+                
+                // Eventos unificados para Mobile/Desktop sin provocar doble click corrupto
+                divT.onmousedown = (e) => { e.preventDefault(); runInput(tecla); };
+                divT.ontouchstart = (e) => { e.preventDefault(); runInput(tecla); };
+                
+                divFila.appendChild(divT);
+            });
+            divTeclado.appendChild(divFila);
+        });
+        kbWrapper.appendChild(divTeclado);
+    }
+
+    function switchKeyboardLayout(layout) {
+        CURRENT_LAYOUT = layout;
+        document.getElementById('btn-lang-es').className = (layout === 'ES') ? 'tab-btn active' : 'tab-btn';
+        document.getElementById('btn-lang-en').className = (layout === 'EN') ? 'tab-btn active' : 'tab-btn';
+        drawKeyboardUI();
+        if(pistaActual) printHUDLetras();
+    }
+
+    function bootEngine() {
+        if (audioContextInstance !== null) return;
+        
+        let AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioContextInstance = new AudioContextClass();
+        
+        // CORRECCIÓN AL BUG DE SUSPEND POR SEGURIDAD DEL NAVEGADOR
+        if (audioContextInstance.state === 'suspended') {
+            audioContextInstance.resume();
+        }
+        
+        canvasScopeElement = document.getElementById('scope');
+        canvasScopeContext = canvasScopeElement.getContext('2d');
+        
+        audioAnalyzerNode = audioContextInstance.createAnalyser();
+        audioAnalyzerNode.fftSize = 128;
+        audioAnalyzerNode.connect(audioContextInstance.destination);
+        audioDataBuffer = new Uint8Array(audioAnalyzerNode.frequencyBinCount);
+        
+        canvasMapElement = document.getElementById('mapa');
+        canvasMapContext = canvasMapElement.getContext('2d');
+
+        // Configuración de auto-redimensionamiento dinámico seguro para Canvas
+        ajustarDimensionesCanvas();
+        window.addEventListener('resize', ajustarDimensionesCanvas);
+        
+        // Quitar botón de arranque para limpiar la interfaz
+        let btnBoot = document.getElementById('btn-boot-main');
+        if(btnBoot) btnBoot.remove();
+
+        cargarProgresoLocalStorage();
+        drawKeyboardUI();
+        renderUIElements();
+        renderScopeLoop();
+        drawSandboxGraphics();
+        
+        loadTrack(NIVELES[0]);
+    }
+
+    function ajustarDimensionesCanvas() {
+        if (canvasScopeElement) {
+            canvasScopeElement.width = canvasScopeElement.offsetWidth;
+            canvasScopeElement.height = canvasScopeElement.offsetHeight;
+        }
+        if (canvasMapElement) {
+            canvasMapElement.width = canvasMapElement.offsetWidth;
+            canvasMapElement.height = canvasMapElement.offsetHeight;
+            drawSandboxGraphics();
+        }
+    }
+
+    function guardarProgresoLocalStorage() {
+        localStorage.setItem('rh_mega_monedas', monedas);
+        localStorage.setItem('rh_mega_skins', JSON.stringify(skinsOwned));
+        localStorage.setItem('rh_mega_postgame', postGameUnlocked ? "true" : "false");
+        localStorage.setItem('rh_mega_skin_actual', pColor);
+    }
+
+    function cargarProgresoLocalStorage() {
+        if(localStorage.getItem('rh_mega_monedas')) {
+            monedas = parseInt(localStorage.getItem('rh_mega_monedas'));
+            skinsOwned = JSON.parse(localStorage.getItem('rh_mega_skins'));
+            postGameUnlocked = localStorage.getItem('rh_mega_postgame') === "true";
+            pColor = localStorage.getItem('rh_mega_skin_actual') || "#00ffcc";
+            document.documentElement.style.setProperty('--p-activo', pColor);
+            
+            ajustarLayoutModoLibre();
+            actualizarMarcadoresEfectivo();
+        }
+    }
+
+    function ajustarLayoutModoLibre() {
+        if(postGameUnlocked) {
+            document.getElementById('lbl-modos').innerText = "📍 MOD LIBRE ACTIVO - SELECCIÓN TOTAL DESBLOQUEADA:";
+            document.getElementById('sandbox-container').style.display = 'flex';
+        } else {
+            document.getElementById('lbl-modos').innerText = "📍 CAMPAÑA PRINCIPAL (64 HITS DE LA HISTORIA):";
+            document.getElementById('sandbox-container').style.display = 'none';
+        }
+    }
+
+    function borrarTodoElProgreso() {
+        if (confirm("⚠️ ¿Estás seguro de reiniciar todo tu progreso, monedas, skins y accesos de administrador? El juego volverá a su estado inicial de fábrica.")) {
+            stopAutopilot();
+            localStorage.clear();
+            
+            monedas = 0;
+            skinsOwned = ["#00ffcc"];
+            postGameUnlocked = false;
+            pColor = "#00ffcc";
+            combo = 0;
+            progreso = 0;
+            
+            document.documentElement.style.setProperty('--p-activo', '#00ffcc');
+            document.getElementById('panel-dev').style.display = 'none';
+            
+            ajustarLayoutModoLibre();
+            actualizarMarcadoresEfectivo();
+            renderUIElements();
+            drawSandboxGraphics();
+            
+            if(audioContextInstance !== null) {
+                loadTrack(NIVELES[0]);
+            } else {
+                location.reload(); 
+            }
+        }
+    }
+
+    function exportarGuardado() {
+        let datos = { m: monedas, s: skinsOwned, p: postGameUnlocked, c: pColor };
+        let stringData = btoa(unescape(encodeURIComponent(JSON.stringify(datos))));
+        navigator.clipboard.writeText(stringData).then(() => {
+            alert("📤 ¡Código de guardado de alta seguridad copiado al portapapeles con éxito!");
+        }).catch(() => {
+            alert("Error al acceder al portapapeles. Código: " + stringData);
+        });
+    }
+
+    function importarGuardado() {
+        let backup = prompt("Introduce el código de guardado encriptado:");
+        if (!backup) return;
+        try {
+            let descifrado = JSON.parse(decodeURIComponent(escape(atob(backup))));
+            if (descifrado.m !== undefined && descifrado.s !== undefined) {
+                monedas = descifrado.m;
+                skinsOwned = descifrado.s;
+                postGameUnlocked = !!descifrado.p;
+                pColor = descifrado.c || "#00ffcc";
+                
+                guardarProgresoLocalStorage();
+                document.documentElement.style.setProperty('--p-activo', pColor);
+                ajustarLayoutModoLibre();
+                renderUIElements();
+                drawSandboxGraphics();
+                loadTrack(NIVELES[0]);
+                alert("📥 ¡Partida importada con éxito! Progreso sincronizado.");
+            } else {
+                alert("Código de guardado inválido.");
+            }
+        } catch(e) {
+            alert("Error crítico al parsear el código. Comprueba que no falten caracteres.");
+        }
+    }
+
+    function renderUIElements() {
+        let contenedorNiveles = document.getElementById('box-64');
+        if (!contenedorNiveles) return;
+        contenedorNiveles.innerHTML = "";
+        
+        for (let i = 0; i < NIVELES.length; i++) {
+            let nivel = NIVELES[i];
+            let boton = document.createElement('button');
+            boton.className = 'btn unl';
+            boton.id = 'track-btn-' + nivel.id;
+            boton.innerText = nivel.n;
+            boton.onclick = function() { stopAutopilot(); loadTrack(nivel); };
+            contenedorNiveles.appendChild(boton);
+        }
+
+        let contenedorExtras = document.getElementById('box-extras');
+        contenedorExtras.innerHTML = "";
+        for (let i = 0; i < EXTRAS.length; i++) {
+            let extra = EXTRAS[i];
+            let boton = document.createElement('button');
+            boton.id = 'track-btn-' + extra.id;
+            if (postGameUnlocked) {
+                boton.className = 'btn unl';
+                boton.innerText = extra.n;
+                boton.disabled = false;
+            } else {
+                boton.className = 'btn';
+                boton.innerText = "🔒 Complete Nivel 64";
+                boton.disabled = true;
+            }
+            boton.onclick = function() { stopAutopilot(); loadTrack(extra); };
+            contenedorExtras.appendChild(boton);
+        }
+
+        let contenedorSkins = document.getElementById('box-skins');
+        contenedorSkins.innerHTML = "";
+        for (let i = 0; i < SKINS.length; i++) {
+            let skin = SKINS[i];
+            let boton = document.createElement('button');
+            boton.className = 'btn unl';
+            let tieneSkin = skinsOwned.includes(skin.c);
+            boton.innerText = skin.n + (tieneSkin ? " (Equipar)" : ` (${skin.p} 💰)`);
+            boton.style.borderLeft = `6px solid ${skin.c}`;
+            boton.onmouseover = function() { previsualizarSkinInViewer(skin.c); };
+            boton.onclick = function() { procesarCompraSkin(skin); };
+            contenedorSkins.appendChild(boton);
+        }
+
+        if(pistaActual) {
+            let btnActivo = document.getElementById('track-btn-' + pistaActual.id);
+            if(btnActivo) btnActivo.classList.add('active-track');
+        }
+    }
+
+    function loadTrack(trackObj) {
+        if(!trackObj) return;
+        pistaActual = trackObj;
+        progreso = 0;
+        document.getElementById('lbl-track').innerText = trackObj.n;
+        document.getElementById('display-lyrics').innerText = trackObj.lyric || "Pure Instrumental Note Sequence";
+        
+        document.querySelectorAll('.grilla-scroll button').forEach(b => b.classList.remove('active-track'));
+        let btnActivo = document.getElementById('track-btn-' + trackObj.id);
+        if(btnActivo) btnActivo.classList.add('active-track');
+
+        printHUDLetras();
+    }
+
+    function printHUDLetras() {
+        if (pistaActual === null) return;
+        let resultadoHTML = "";
+        let seq = pistaActual.s;
+        document.getElementById('lbl-prog').innerText = `${progreso}/${seq.length}`;
+
+        for (let i = 0; i < seq.length; i++) {
+            let letraOriginal = seq[i];
+            let letraMayuscula = letraOriginal.toUpperCase();
+            
+            // Si el layout es EN, transformamos visualmente la Ñ esperada a L para evitar callejones sin salida rítmicos
+            if (CURRENT_LAYOUT === 'EN' && letraOriginal === 'ñ') {
+                letraMayuscula = 'L';
+            }
+
+            if (i === progreso) {
+                resultadoHTML += `<span style="background:var(--p-activo); color:#000; padding:1px 4px; border-radius:3px; font-weight:900; box-shadow: 0 0 8px var(--p-activo);">${letraMayuscula}</span>`;
+            } else if (i < progreso) {
+                resultadoHTML += `<span style="color:#2d3748; text-decoration:line-through; font-weight:normal;">${letraMayuscula}</span>`;
+            } else {
+                resultadoHTML += letraMayuscula;
+            }
+        }
+        document.getElementById('display-letra').innerHTML = resultadoHTML;
+    }
+
+    // 🔥 ARREGLO INTEGRAL AL BUG DE RECOMPENSAS SUCEDÁNEAS Y SPAM: EVALUACIÓN ESTRICTA DE NOTAS
+    function runInput(key) {
+        if (!key) return;
+        let keyLower = key.toLowerCase();
+        
+        // Normalización ANSI preventiva ante layouts internacionales mutados
+        if (CURRENT_LAYOUT === 'EN' && keyLower === 'ñ') return;
+        
+        let frecuencia = FREQS[keyLower];
+        if (frecuencia === undefined) return;
+        
+        ejecutarOndaAudioSintetizada(frecuencia);
+        
+        let elementoTecla = document.getElementById('k-' + keyLower);
+        if (elementoTecla !== null) {
+            elementoTecla.classList.add('act');
+            setTimeout(() => elementoTecla.classList.remove('act'), 70);
+        }
+
+        if (pistaActual !== null) {
+            let notaEsperada = pistaActual.s[progreso].toLowerCase();
+            
+            // Puente lógico de homologación para teclados que carecen de la letra Ñ
+            if (CURRENT_LAYOUT === 'EN' && notaEsperada === 'ñ') {
+                notaEsperada = 'l';
+            }
+
+            if (keyLower === notaEsperada) {
+                progreso++;
+                combo++;
+                monedas += 3; // Recompensa legítima por nota acertada
+                actualizarMarcadoresEfectivo();
+                guardarProgresoLocalStorage();
+
+                if (progreso >= pistaActual.s.length) {
+                    monedas += pistaActual.p; // Bonus de finalización de pista
+                    document.getElementById('display-letra').innerHTML = `🔥 HIT PERFECTO SÚPER +${pistaActual.p} 💰`;
+                    actualizarMarcadoresEfectivo();
+                    guardarProgresoLocalStorage();
+                    
+                    let currentId = pistaActual.id;
+                    if (currentId === 64 && !postGameUnlocked) {
+                        stopAutopilot();
+                        iniciarCreditos();
+                        pistaActual = null;
+                    } else {
+                        siguientePistaAutomatica(currentId);
+                    }
+                } else {
+                    printHUDLetras();
+                }
+            } else {
+                // Penalización limpia si no está activado el motor de desarrollo asistido
+                if (!autopilotActive) {
+                    progreso = 0;
+                    combo = 0;
+                    printHUDLetras();
+                    actualizarMarcadoresEfectivo();
+                }
+            }
+        }
+    }
+    
+    function siguientePistaAutomatica(currentId) {
+        if (autopilotActive) {
+            setTimeout(function() {
+                if (!autopilotActive) return;
+                let esCampana = NIVELES.some(n => n.id === currentId);
+                let nextTrack = null;
+                let idSiguiente = currentId + 1;
+                
+                if (esCampana) {
+                    nextTrack = NIVELES.find(n => n.id === idSiguiente);
+                } else {
+                    nextTrack = EXTRAS.find(n => n.id === idSiguiente);
+                }
+                
+                if (nextTrack) loadTrack(nextTrack);
+                else {
+                    stopAutopilot();
+                    document.getElementById('display-letra').innerHTML = "🏁 LOOP DE PLAYLISTS COMPLETADO CON ÉXITO";
+                }
+            }, 300);
+        } else {
+            // Modo manual: Reiniciar progreso de la misma pista para permitir práctica continua
+            progreso = 0;
+            printHUDLetras();
+        }
+    }
+
+    function actualizarMarcadoresEfectivo() {
+        document.getElementById('lbl-combo').innerText = combo;
+        document.getElementById('lbl-money').innerText = monedas + " 💰";
+    }
+
+    // MANEJO DE TECLADO FÍSICO OPTIMIZADO CON FILTRO ANTI-REPETICIÓN DEL SISTEMA OPERATIVO
+    window.addEventListener('keydown', function(evento) {
+        if (audioContextInstance === null) return; 
+        
+        let teclaOriginal = evento.key;
+        if (!teclaOriginal) return;
+
+        let teclaLower = teclaOriginal.toLowerCase();
+
+        // Control estricto anti-bucle repetitivo (Bug de SO resuelto)
+        if (evento.repeat || TeclasPresionadasState[teclaLower]) {
+            evento.preventDefault();
+            return; 
+        }
+        
+        TeclasPresionadasState[teclaLower] = true;
+        
+        if(postGameUnlocked) {
+            if(evento.key === "ArrowUp") { moverPersonaje(0, -1); evento.preventDefault(); return; }
+            if(evento.key === "ArrowDown") { moverPersonaje(0, 1); evento.preventDefault(); return; }
+            if(evento.key === "ArrowLeft") { moverPersonaje(-1, 0); evento.preventDefault(); return; }
+            if(evento.key === "ArrowRight") { moverPersonaje(1, 0); evento.preventDefault(); return; }
+        }
+
+        runInput(teclaOriginal);
+        
+        // Consola secreta de depuración refinada
+        devTrackerInput += teclaLower;
+        if (devTrackerInput.length > 50) devTrackerInput = devTrackerInput.substring(devTrackerInput.length - 50);
+        
+        // Código de acceso kernel de administración: "qetuoadgjlzcbm1201202609"
+        if (devTrackerInput.includes("qetuoadgjlzcbm1201202609")) {
+            document.getElementById('panel-dev').style.style.display = 'block';
+            document.getElementById('panel-dev').style.display = 'block';
+            devTrackerInput = "";
+        }
+    });
+
+    window.addEventListener('keyup', function(evento) {
+        if(evento.key) {
+            TeclasPresionadasState[evento.key.toLowerCase()] = false;
+        }
+    });
+
+    function ocultarPanelDev() {
+        document.getElementById('panel-dev').style.display = 'none';
+    }
+
+    function toggleAutopilot() {
+        if (audioContextInstance === null) { alert("Primero debes encender el motor del sintetizador."); return; }
+        autopilotActive = !autopilotActive;
+        let botonAutopilot = document.getElementById('btn-autopilot');
+        if (autopilotActive) {
+            botonAutopilot.innerText = "[AI Bot Engine: ACTIVE]";
+            botonAutopilot.style.background = "#065f46";
+            ejecutarLoopAutopilot();
+        } else {
+            stopAutopilot();
+        }
+    }
+
+    function ejecutarLoopAutopilot() {
+        if (autopilotInterval !== null) clearInterval(autopilotInterval);
+        autopilotInterval = setInterval(function() {
+            if (!autopilotActive) return;
+            if (pistaActual !== null) {
+                let nota = pistaActual.s[progreso].toLowerCase();
+                runInput(nota);
+            } else {
+                loadTrack(!postGameUnlocked ? NIVELES[0] : EXTRAS[0]);
+            }
+        }, 140);
+    }
+
+    function stopAutopilot() {
+        autopilotActive = false;
+        if (autopilotInterval !== null) { clearInterval(autopilotInterval); autopilotInterval = null; }
+        let btn = document.getElementById('btn-autopilot');
+        if (btn) { btn.innerText = "[AI Bot Engine: OFF]"; btn.style.background = "#b45309"; }
+    }
+
+    function devCompletar() {
+        monedas += 75000;
+        actualizarMarcadoresEfectivo();
+        guardarProgresoLocalStorage();
+        stopAutopilot();
+        iniciarCreditos();
+    }
+    
+    function iniciarCreditos() {
+        document.getElementById('pantalla-creditos').style.display = 'flex';
+        let anim = document.getElementById('cred-content');
+        anim.style.animation = 'none';
+        let triggerReflow = anim.offsetHeight; // Forzado de reflujo para reinicio limpio de CSS
+        anim.style.animation = 'scrollUp 55s linear forwards';
+    }
+
+    function cerrarCreditos() {
+        document.getElementById('pantalla-creditos').style.display = 'none';
+        postGameUnlocked = true;
+        ajustarLayoutModoLibre();
+        guardarProgresoLocalStorage();
+        renderUIElements();
+        drawSandboxGraphics();
+    }
+
+    function previsualizarSkinInViewer(color) {
+        let preview = document.getElementById('skin-preview-char');
+        if(preview) {
+            preview.style.background = color;
+            preview.style.boxShadow = "0 0 18px " + color;
+        }
+    }
+    
+    function procesarCompraSkin(skinObjeto) {
+        if (skinsOwned.includes(skinObjeto.c)) {
+            equiparSkinDirecto(skinObjeto.c);
+        } else {
+            if (monedas >= skinObjeto.p) {
+                monedas -= skinObjeto.p;
+                skinsOwned.push(skinObjeto.c);
+                actualizarMarcadoresEfectivo();
+                equiparSkinDirecto(skinObjeto.c);
+                renderUIElements();
+            } else {
+                alert("Fondos insuficientes en la bolsa de monedas para adquirir este Mod.");
+            }
+        }
+    }
+    
+    function equiparSkinDirecto(color) {
+        document.documentElement.style.setProperty('--p-activo', color);
+        pColor = color;
+        guardarProgresoLocalStorage();
+        drawSandboxGraphics();
+        if(pistaActual) printHUDLetras();
+    }
+
+    // MOTOR GRÁFICO DEL SANDBOX CON ARQUITECTURA DE MATRICES VECTORIALES LIMPIAS
+    function drawSandboxGraphics() {
+        if (canvasMapContext === null || !canvasMapElement) return;
+        let w = canvasMapElement.width;
+        let h = canvasMapElement.height;
+        
+        canvasMapContext.clearRect(0, 0, w, h);
+        canvasMapContext.save();
+        
+        // Centrado dinámico adaptativo con base al escalado zoom del Sandbox
+        canvasMapContext.translate(w/2, h/2);
+        canvasMapContext.scale(pScale, pScale);
+        canvasMapContext.translate(-w/2, -h/2);
+        
+        // Renderizado del Suelo (Suela de Madera de la Residencia de El Jugador)
+        canvasMapContext.fillStyle = "#452e1e";
+        canvasMapContext.fillRect(40, 20, 240, 100);
+        
+        // Dibujado de Líneas de Baldosas del escenario
+        canvasMapContext.strokeStyle = "#362214";
+        canvasMapContext.lineWidth = 1;
+        for(let i=40; i<=280; i+=20) {
+            canvasMapContext.beginPath();
+            canvasMapContext.moveTo(i, 20);
+            canvasMapContext.lineTo(i, 120);
+            canvasMapContext.stroke();
+        }
+
+        // Muros limítrofes
+        canvasMapContext.strokeStyle = "#1e293b";
+        canvasMapContext.lineWidth = 4;
+        canvasMapContext.strokeRect(40, 20, 240, 100);
+        
+        // Mueble: El Piano Legendario de Cola de "El Jugador"
+        canvasMapContext.fillStyle = "#090d16";
+        canvasMapContext.fillRect(200, 30, 65, 45);
+        canvasMapContext.strokeStyle = "#475569";
+        canvasMapContext.lineWidth = 2;
+        canvasMapContext.strokeRect(200, 30, 65, 45);
+        
+        // Teclas visuales del piano del Sandbox
+        canvasMapContext.fillStyle = "#ffffff";
+        canvasMapContext.fillRect(202, 70, 61, 4);
+        
+        // Zona Dance VIP Estroboscópica Redonda
+        let tiempoMili = new Date().getTime();
+        let pulsoColor = Math.sin(tiempoMili / 200) * 0.5 + 0.5;
+        canvasMapContext.fillStyle = `rgba(168, 85, 247, ${0.15 + pulsoColor*0.25})`;
+        canvasMapContext.beginPath();
+        canvasMapContext.arc(90, 70, 24, 0, Math.PI * 2);
+        canvasMapContext.fill();
+        
+        canvasMapContext.strokeStyle = "#a855f7";
+        canvasMapContext.lineWidth = 1.5;
+        canvasMapContext.stroke();
+
+        // RENDERIZADO DEL AVATAR DEL JUGADOR CON EFECTO DE LUZ SÓLIDO
+        canvasMapContext.fillStyle = pColor;
+        canvasMapContext.shadowColor = pColor;
+        canvasMapContext.shadowBlur = 10;
+        canvasMapContext.fillRect(pX, pY, 14, 14);
+        
+        // Reset de sombras para evitar bugs de rendimiento severos en Canvas
+        canvasMapContext.shadowBlur = 0;
+        canvasMapContext.restore();
+        
+        ejecutarVerificaciónZonasSandbox();
+    }
+
+    function ejecutarVerificaciónZonasSandbox() {
+        let msg = document.getElementById('map-interact-msg');
+        if (!msg) return;
+
+        // Comprobación de Colisión Geométrica por Rangos de Proximidad Matricial
+        if (pX >= 185 && pX <= 265 && pY >= 25 && pY <= 78) {
+            msg.innerText = "🎹 Tocando el Piano Maestro: +35 💰 Generadas por Inspiración Rítmica Real.";
+            monedas += 35;
+            actualizarMarcadoresEfectivo();
+            guardarProgresoLocalStorage();
+        } else if (Math.abs(pX - 90) < 25 && Math.abs(pY - 70) < 25) {
+            let luces = ["#00ffcc", "#ef4444", "#facc15", "#a855f7"];
+            let luzRandom = luces[Math.floor(Math.random() * luces.length)];
+            msg.innerText = "✨ DANCEFLOOR VIP: Sincronizando frecuencia de audio del Club.";
+            msg.style.color = luzRandom;
+        } else {
+            msg.innerText = "";
+            msg.style.color = "var(--gold)";
+        }
+    }
+
+    function moverPersonaje(dx, dy) {
+        let paso = 6;
+        let sigX = pX + dx * paso;
+        let sigY = pY + dy * paso;
+        
+        // Límites estrictos del escenario físico (Evita que el usuario escape al vacío del Canvas)
+        if (sigX >= 44 && sigX <= 262 && sigY >= 24 && sigY <= 102) {
+            pX = sigX;
+            pY = sigY;
+        }
+        drawSandboxGraphics();
+    }
+    
+    function zoom(valor) {
+        pScale += valor;
+        if (pScale < 0.6) pScale = 0.6; 
+        if (pScale > 3.0) pScale = 3.0;
+        drawSandboxGraphics();
+    }
+
+    // BUCLE PRINCIPAL DE RENDERIZADO DEL OSCILOSCOPIO AUDIO-RÍTMICO (PROCESAMIENTO DE FRECUENCIAS)
+    function renderScopeLoop() {
+        requestAnimationFrame(renderScopeLoop);
+        if (audioAnalyzerNode === null || !canvasScopeContext) return;
+        
+        audioAnalyzerNode.getByteTimeDomainData(audioDataBuffer);
+        
+        let w = canvasScopeElement.width;
+        let h = canvasScopeElement.height;
+        
+        canvasScopeContext.fillStyle = '#010306';
+        canvasScopeContext.fillRect(0, 0, w, h);
+        canvasScopeContext.lineWidth = 2.5;
+        
+        // Obtención dinámica del color de la skin activa para pintar la onda
+        let colorLinea = getComputedStyle(document.documentElement).getPropertyValue('--p-activo').trim() || "#00ffcc";
+        canvasScopeContext.strokeStyle = colorLinea;
+        
+        // Efecto de brillo de la línea del osciloscopio
+        canvasScopeContext.shadowColor = colorLinea;
+        canvasScopeContext.shadowBlur = 4;
+        
+        canvasScopeContext.beginPath();
+        
+        let qty = audioAnalyzerNode.frequencyBinCount;
+        let step = (w * 1.0) / qty;
+        let x = 0; 
+        let mid = h / 2;
+        
+        for (let i = 0; i < qty; i++) {
+            let v = audioDataBuffer[i] / 128.0;
+            let y = v * mid;
+            
+            if (i === 0) {
+                canvasScopeContext.moveTo(x, y);
+            } else {
+                canvasScopeContext.lineTo(x, y);
+            }
+            x += step;
+        }
+        
+        canvasScopeContext.lineTo(w, mid);
+        canvasScopeContext.stroke();
+        canvasScopeContext.shadowBlur = 0; // Limpieza inmediata
+    }
+    
+    // NÚCLEO ARQUITECTÓNICO DEL SINTETIZADOR ADAPTATIVO (TRIANGLE WAVEFORM GENERATOR DE BAJA LATENCIA)
+    function ejecutarOndaAudioSintetizada(frecuenciaHertz) {
+        if (audioContextInstance === null) return;
+        
+        // Asegurar que el contexto no esté suspendido por el navegador
+        if(audioContextInstance.state === 'suspended') {
+            audioContextInstance.resume();
+        }
+
+        let oscNode = audioContextInstance.createOscillator();
+        let gainNode = audioContextInstance.createGain();
+        
+        oscNode.type = 'triangle';
+        let tiempoActual = audioContextInstance.currentTime;
+        
+        oscNode.frequency.setValueAtTime(frecuenciaHertz, tiempoActual);
+        gainNode.gain.setValueAtTime(0, tiempoActual);
+        
+        // Rampa de ataque y decaimiento exponencial (Previene el molesto chasquido o pop de audio)
+        gainNode.gain.linearRampToValueAtTime(0.25, tiempoActual + 0.01);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, tiempoActual + 0.28);
+        
+        oscNode.connect(gainNode);
+        gainNode.connect(audioAnalyzerNode);
+        
+        oscNode.start(tiempoActual);
+        oscNode.stop(tiempoActual + 0.30);
+        
+        // CORRECCIÓN AL BUG DE RECOLECCIÓN DE BASURA (Leak de memoria solucionado)
+        oscNode.onended = function() {
+            oscNode.disconnect();
+            gainNode.disconnect();
+        };
+    }
+</script>
+</body>
+</html>
